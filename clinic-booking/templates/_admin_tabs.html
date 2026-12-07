@@ -1,0 +1,5 @@
+<nav class="tabs">
+  <a href="{{ url_for('admin') }}" class="{{ 'active' if request.endpoint == 'admin' }}"><i class="fa-regular fa-calendar-days"></i> جدول المواعيد</a>
+  <a href="{{ url_for('admin_patients') }}" class="{{ 'active' if request.endpoint == 'admin_patients' }}"><i class="fa-solid fa-users"></i> المرضى</a>
+  <a href="{{ url_for('admin_doctors') }}" class="{{ 'active' if request.endpoint == 'admin_doctors' }}"><i class="fa-solid fa-user-doctor"></i> الأطباء</a>
+</nav>

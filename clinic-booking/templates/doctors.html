@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}الأطباء{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1><i class="fa-solid fa-user-doctor"></i> الأطباء</h1>
+    <p class="muted">{{ doctors|length }} طبيب متاح للحجز</p>
+  </div>
+</div>
+
+{% include "_admin_tabs.html" %}
+
+<div class="doctors-admin">
+  <form method="post" class="card">
+    <h2 class="card-title"><i class="fa-solid fa-user-plus"></i> إضافة طبيب</h2>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label class="field">اسم الطبيب
+      <input name="name" value="{{ form.get('name', '') }}" placeholder="د. سارة محمود" required minlength="3">
+    </label>
+    <label class="field">التخصص
+      <input name="specialty" value="{{ form.get('specialty', '') }}" placeholder="أطفال" required list="specialties">
+      <datalist id="specialties">
+        {% for s in ['أسنان', 'جلدية', 'باطنة', 'أطفال', 'عظام', 'نساء وتوليد', 'أنف وأذن', 'عيون', 'قلب'] %}<option value="{{ s }}">{% endfor %}
+      </datalist>
+    </label>
+    <div class="row">
+      <label class="field">من الساعة
+        <select name="start_hour">
+          {% for h in range(0, 24) %}<option value="{{ h }}" {{ 'selected' if (form.get('start_hour', '10')|string) == (h|string) }}>{{ '%02d:00'|format(h) }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="field">إلى الساعة
+        <select name="end_hour">
+          {% for h in range(1, 25) %}<option value="{{ h }}" {{ 'selected' if (form.get('end_hour', '16')|string) == (h|string) }}>{{ '%02d:00'|format(h) }}</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    <label class="field">مدة الكشف
+      <select name="slot_minutes">
+        {% for m in slot_choices %}<option value="{{ m }}" {{ 'selected' if (form.get('slot_minutes', '30')|string) == (m|string) }}>{{ m }} دقيقة</option>{% endfor %}
+      </select>
+    </label>
+    <button class="btn btn-primary btn-block"><i class="fa-solid fa-plus"></i> إضافة الطبيب</button>
+  </form>
+
+  <div class="doctor-cards">
+    {% for d in doctors %}
+    <article class="card doctor-card">
+      <span class="doctor-avatar"><i class="fa-solid fa-user-doctor"></i></span>
+      <div class="doctor-card-info">
+        <strong>{{ d.name }}</strong>
+        <span class="muted">{{ d.specialty }}</span>
+        <ul class="doctor-meta">
+          <li><i class="fa-regular fa-clock"></i> {{ '%02d:00'|format(d.start_hour) }} – {{ '%02d:00'|format(d.end_hour) }}</li>
+          <li><i class="fa-solid fa-stopwatch"></i> {{ d.slot_minutes }} دقيقة</li>
+          <li><i class="fa-regular fa-calendar-check"></i> {{ d.upcoming }} حجز قادم</li>
+        </ul>
+      </div>
+      <form method="post" action="{{ url_for('delete_doctor', doctor_id=d.id) }}"
+            data-confirm="حذف «{{ d.name }}»؟&#10;{% if d.upcoming %}هيتلغي {{ d.upcoming }} حجز قادم معاه.&#10;{% endif %}الحجوزات القديمة هتفضل في السجل."
+            onsubmit="return confirm(this.dataset.confirm)">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="btn btn-danger-ghost btn-sm" aria-label="حذف {{ d.name }}"><i class="fa-regular fa-trash-can"></i> حذف</button>
+      </form>
+    </article>
+    {% else %}
+    <div class="card empty-state">
+      <i class="fa-solid fa-user-doctor empty-icon"></i>
+      <p>لا يوجد أطباء. أضف أول طبيب من النموذج.</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

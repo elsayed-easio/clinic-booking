@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}إنشاء حساب{% endblock %}
+{% block content %}
+<div class="auth">
+  <form method="post" class="card auth-card">
+    <div class="auth-icon"><i class="fa-solid fa-user-plus"></i></div>
+    <h1>إنشاء حساب جديد</h1>
+    <p class="muted">حسابك يحفظ بياناتك ويعرض كل حجوزاتك في مكان واحد</p>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label class="field"><i class="fa-regular fa-user"></i> الاسم بالكامل
+      <input name="name" value="{{ form.get('name', '') }}" autocomplete="name" required autofocus>
+    </label>
+    <div class="row">
+      <label class="field"><i class="fa-regular fa-envelope"></i> البريد الإلكتروني
+        <input type="email" name="email" value="{{ form.get('email', '') }}" autocomplete="email" required>
+      </label>
+      <label class="field"><i class="fa-solid fa-mobile-screen"></i> رقم الموبايل
+        <input name="phone" inputmode="numeric" placeholder="01xxxxxxxxx" value="{{ form.get('phone', '') }}" autocomplete="tel" required>
+      </label>
+    </div>
+    <div class="row">
+      <label class="field"><i class="fa-solid fa-lock"></i> كلمة السر <small>(8 أحرف على الأقل)</small>
+        <input type="password" name="password" minlength="8" autocomplete="new-password" required>
+      </label>
+      <label class="field"><i class="fa-solid fa-lock"></i> تأكيد كلمة السر
+        <input type="password" name="confirm" minlength="8" autocomplete="new-password" required>
+      </label>
+    </div>
+    <button class="btn btn-primary btn-block"><i class="fa-solid fa-user-check"></i> إنشاء الحساب</button>
+    <p class="auth-switch">لديك حساب بالفعل؟ <a href="{{ url_for('login', next=request.args.get('next')) }}">سجّل الدخول</a></p>
+  </form>
+</div>
+{% endblock %}

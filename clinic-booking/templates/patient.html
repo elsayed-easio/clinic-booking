@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ patient.name }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('admin_patients') }}" class="back"><i class="fa-solid fa-arrow-right"></i> كل المرضى</a>
+
+<div class="card profile">
+  <span class="avatar avatar-lg">{{ patient.name[:1] }}</span>
+  <div class="profile-info">
+    <h1>{{ patient.name }}</h1>
+    <ul class="profile-meta">
+      <li><i class="fa-solid fa-mobile-screen"></i> <span dir="ltr">{{ patient.phone }}</span></li>
+      <li><i class="fa-regular fa-envelope"></i> <span dir="ltr">{{ patient.email }}</span></li>
+      <li><i class="fa-regular fa-calendar-plus"></i> مسجّل منذ {{ patient.created_at[:10] }}</li>
+    </ul>
+  </div>
+  <form method="post" action="{{ url_for('delete_patient', user_id=patient.id) }}"
+        data-confirm="حذف حساب «{{ patient.name }}» نهائيًا؟&#10;حجوزاته القادمة هتتلغي، والسابقة هتفضل في سجل العيادة.&#10;لا يمكن التراجع عن الخطوة دي."
+        onsubmit="return confirm(this.dataset.confirm)">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="btn btn-danger-ghost"><i class="fa-solid fa-user-xmark"></i> حذف الحساب</button>
+  </form>
+</div>
+
+<h2 class="section-title"><i class="fa-regular fa-calendar-days"></i> كل الحجوزات <span class="count">{{ appointments|length }}</span>
+  <small class="muted">مرتبة بالتاريخ ثم الساعة</small></h2>
+<div class="card table-card">
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr><th>#</th><th>التاريخ</th><th>الساعة</th><th>الطبيب</th><th>التخصص</th><th>الحالة</th></tr>
+      </thead>
+      <tbody>
+      {% for a in appointments %}
+        {% set is_next = a.status == 'booked' and (a.day ~ ' ' ~ a.time) > now %}
+        <tr class="{{ 'row-upcoming' if is_next }}">
+          <td class="muted">{{ a.id }}</td>
+          <td><a href="{{ url_for('admin', day=a.day) }}">{{ a.day }}</a></td>
+          <td class="time">{{ a.time }}</td>
+          <td>{{ a.doctor_name }}</td>
+          <td class="muted">{{ a.specialty }}</td>
+          <td><span class="badge badge-{{ a.status }}">{{ status_names[a.status] }}</span>
+            {% if is_next %}<small class="upcoming-tag">قادم</small>{% endif %}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="empty"><i class="fa-regular fa-calendar"></i> لا توجد حجوزات لهذا المريض</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

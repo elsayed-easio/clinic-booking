@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}احجز ميعاد{% endblock %}
+
+{% block hero %}
+<section class="hero">
+  <div class="container hero-inner">
+    <div>
+      <h1>احجز ميعادك في أقل من دقيقة</h1>
+      <p>اختار الطبيب واليوم والساعة المناسبة، وهنفكّرك بالميعاد قبلها بيوم.</p>
+    </div>
+    <ul class="hero-points">
+      <li><span><i class="fa-solid fa-clock"></i></span> مواعيد متاحة فقط</li>
+      <li><span><i class="fa-solid fa-bell"></i></span> تذكير قبل الميعاد</li>
+      <li><span><i class="fa-solid fa-shield-heart"></i></span> إلغاء من حسابك بسهولة</li>
+    </ul>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<form method="post" class="booking-grid">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+
+  <section class="card">
+    <h2 class="card-title"><span class="step">1</span> <i class="fa-solid fa-user-doctor"></i> اختار الطبيب</h2>
+    <div class="doctors">
+      {% for d in doctors %}
+      <label class="doctor">
+        <input type="radio" name="doctor_id" value="{{ d.id }}"
+               {{ 'checked' if (form.get('doctor_id')|string) == (d.id|string) or (not form.get('doctor_id') and loop.first) }}>
+        <span class="doctor-body">
+          <span class="doctor-avatar"><i class="fa-solid fa-user-doctor"></i></span>
+          <span>
+            <strong>{{ d.name }}</strong>
+            <small>{{ d.specialty }} · من {{ d.start_hour }}:00 إلى {{ d.end_hour }}:00</small>
+          </span>
+        </span>
+      </label>
+      {% else %}
+      <p class="empty">لا يوجد أطباء متاحون للحجز حاليًا</p>
+      {% endfor %}
+    </div>
+
+    <h2 class="card-title"><span class="step">2</span> <i class="fa-regular fa-calendar-days"></i> اليوم والميعاد</h2>
+    <label class="field">اليوم
+      <input type="date" name="day" id="day" min="{{ today }}" max="{{ last }}" value="{{ form.get('day', today) }}" required>
+    </label>
+    <div class="slots" id="slots" aria-live="polite"></div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title"><span class="step">3</span> <i class="fa-regular fa-id-card"></i> بيانات المريض</h2>
+    {% if not user %}
+      <div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> لازم <a href="{{ url_for('login', next='/') }}">تسجّل الدخول</a> أو <a href="{{ url_for('register', next='/') }}">تعمل حساب</a> عشان تأكد الحجز.</div>
+    {% endif %}
+    <label class="field"><i class="fa-regular fa-user"></i> الاسم بالكامل <input name="name" value="{{ form.get('name', '') }}" autocomplete="name" required></label>
+    <label class="field"><i class="fa-solid fa-mobile-screen"></i> رقم الموبايل <input name="phone" inputmode="numeric" placeholder="01xxxxxxxxx" value="{{ form.get('phone', '') }}" autocomplete="tel" required></label>
+    <label class="field"><i class="fa-regular fa-envelope"></i> البريد الإلكتروني <small>(للتذكير)</small> <input type="email" name="email" value="{{ form.get('email', '') }}" autocomplete="email"></label>
+    <div class="summary" id="summary">اختار ميعادًا من القائمة</div>
+    <button class="btn btn-primary btn-block" id="submit"><i class="fa-solid fa-circle-check"></i> {{ 'تأكيد الحجز' if user else 'سجّل الدخول للحجز' }}</button>
+  </section>
+</form>
+
+<script>
+const day = document.getElementById('day');
+const box = document.getElementById('slots');
+const summary = document.getElementById('summary');
+const chosenTime = {{ (form.get('time', '') or '')|tojson }};
+
+function doctorInput() { return document.querySelector('input[name=doctor_id]:checked'); }
+
+function updateSummary() {
+  const slot = document.querySelector('input[name=time]:checked');
+  const doc = doctorInput();
+  if (!slot || !doc) { summary.textContent = 'اختار ميعادًا من القائمة'; return; }
+  const name = doc.closest('.doctor').querySelector('strong').textContent;
+  summary.innerHTML = '';
+  summary.append('ميعادك: ', Object.assign(document.createElement('strong'),
+    {textContent: `${name} — ${day.value} الساعة ${slot.value}`}));
+}
+
+async function loadSlots() {
+  const doc = doctorInput();
+  if (!doc || !day.value) return;
+  box.innerHTML = '<p class="muted"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل المواعيد…</p>';
+  const res = await fetch(`/slots?doctor_id=${doc.value}&day=${day.value}`);
+  const data = await res.json();
+  const slots = data.slots || [];
+  box.innerHTML = '';
+  if (!slots.length) {
+    box.innerHTML = '<p class="empty"></p>';
+    box.firstChild.textContent = data.error || 'لا توجد مواعيد متاحة في هذا اليوم، جرّب يومًا آخر';
+  }
+  slots.forEach(s => {
+    const label = document.createElement('label');
+    label.className = 'slot';
+    label.innerHTML = '<input type="radio" name="time" required><span></span>';
+    label.querySelector('input').value = s;
+    label.querySelector('input').checked = s === chosenTime;
+    label.querySelector('span').textContent = s;
+    box.append(label);
+  });
+  updateSummary();
+}
+
+document.querySelectorAll('input[name=doctor_id]').forEach(i => i.addEventListener('change', loadSlots));
+day.addEventListener('change', loadSlots);
+box.addEventListener('change', updateSummary);
+loadSlots();
+</script>
+{% endblock %}

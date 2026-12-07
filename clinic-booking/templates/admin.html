@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}لوحة الإدارة{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1><i class="fa-solid fa-gauge-high"></i> لوحة الإدارة</h1>
+    <p class="muted">جدول مواعيد يوم {{ day }}</p>
+  </div>
+  <form method="get" class="day-picker">
+    <input type="date" name="day" value="{{ day }}" onchange="this.form.submit()" aria-label="اختر اليوم">
+  </form>
+</div>
+
+{% include "_admin_tabs.html" %}
+
+<div class="stats">
+  <div class="stat"><i class="fa-regular fa-calendar"></i><span>حجوزات اليوم</span><strong>{{ stats.total }}</strong></div>
+  <div class="stat stat-booked"><i class="fa-solid fa-hourglass-half"></i><span>في الانتظار</span><strong>{{ stats.booked }}</strong></div>
+  <div class="stat stat-done"><i class="fa-solid fa-circle-check"></i><span>تم الكشف</span><strong>{{ stats.done }}</strong></div>
+  <div class="stat stat-cancelled"><i class="fa-solid fa-ban"></i><span>ملغاة</span><strong>{{ stats.cancelled }}</strong></div>
+  <a class="stat stat-link" href="{{ url_for('admin_patients') }}"><i class="fa-solid fa-users"></i><span>المرضى المسجلون</span><strong>{{ patients }}</strong><small>عرض الكل <i class="fa-solid fa-arrow-left"></i></small></a>
+</div>
+
+<div class="card table-card">
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr><th>الساعة</th><th>الطبيب</th><th>المريض</th><th>الموبايل</th><th>الحالة</th><th>إجراء</th></tr>
+      </thead>
+      <tbody>
+      {% for a in appointments %}
+        <tr>
+          <td class="time">{{ a.time }}</td>
+          <td>{{ a.doctor_name }}</td>
+          <td>{{ a.patient_name }}{% if not a.user_id %} <small class="muted">(بدون حساب)</small>{% endif %}</td>
+          <td dir="ltr" class="phone">{{ a.phone }}</td>
+          <td><span class="badge badge-{{ a.status }}">{{ status_names[a.status] }}</span></td>
+          <td>{% if a.status == 'booked' %}
+            <form method="post" action="{{ url_for('status', appointment_id=a.id) }}" class="actions">
+              <input type="hidden" name="csrf" value="{{ csrf }}">
+              <input type="hidden" name="day" value="{{ day }}">
+              <button name="status" value="done" class="btn btn-success btn-sm"><i class="fa-solid fa-check"></i> تم الكشف</button>
+              <button name="status" value="cancelled" class="btn btn-danger-ghost btn-sm"><i class="fa-solid fa-xmark"></i> إلغاء</button>
+            </form>{% else %}<span class="muted">—</span>{% endif %}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="empty"><i class="fa-regular fa-calendar-xmark"></i> لا توجد حجوزات في هذا اليوم</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<h2 class="section-title"><i class="fa-regular fa-clock"></i> الحجوزات القادمة <span class="count">{{ upcoming|length }}</span></h2>
+<div class="card table-card">
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr><th>اليوم</th><th>الساعة</th><th>الطبيب</th><th>المريض</th><th>الموبايل</th></tr>
+      </thead>
+      <tbody>
+      {% for a in upcoming %}
+        <tr>
+          <td><a href="{{ url_for('admin', day=a.day) }}">{{ a.day }}</a></td>
+          <td class="time">{{ a.time }}</td>
+          <td>{{ a.doctor_name }}</td>
+          <td>{{ a.patient_name }}</td>
+          <td dir="ltr" class="phone">{{ a.phone }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="empty"><i class="fa-regular fa-calendar"></i> لا توجد حجوزات قادمة</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

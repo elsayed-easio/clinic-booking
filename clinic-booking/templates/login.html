@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}تسجيل الدخول{% endblock %}
+{% block content %}
+<div class="auth">
+  <form method="post" class="card auth-card">
+    <div class="auth-icon"><i class="fa-solid fa-right-to-bracket"></i></div>
+    <h1>أهلاً بعودتك</h1>
+    <p class="muted">سجّل الدخول لمتابعة حجوزاتك</p>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label class="field"><i class="fa-regular fa-envelope"></i> البريد الإلكتروني
+      <input type="email" name="email" value="{{ email }}" autocomplete="email" required autofocus>
+    </label>
+    <label class="field"><i class="fa-solid fa-lock"></i> كلمة السر
+      <input type="password" name="password" autocomplete="current-password" required>
+    </label>
+    <button class="btn btn-primary btn-block"><i class="fa-solid fa-right-to-bracket"></i> دخول</button>
+    <p class="auth-switch">ليس لديك حساب؟ <a href="{{ url_for('register', next=request.args.get('next')) }}">أنشئ حسابًا</a></p>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}المرضى{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1><i class="fa-solid fa-users"></i> المرضى المسجلون</h1>
+    <p class="muted">{{ patients|length }} مريض{% if search %} مطابق لـ «{{ search }}»{% endif %}</p>
+  </div>
+  <form method="get" class="search">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="search" name="q" value="{{ search }}" placeholder="ابحث بالاسم أو الموبايل أو البريد" aria-label="بحث">
+  </form>
+</div>
+
+{% include "_admin_tabs.html" %}
+
+<div class="card table-card">
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr><th>المريض</th><th>الموبايل</th><th>البريد</th><th>تاريخ التسجيل</th><th>الحجوزات</th><th>أقرب ميعاد</th><th></th></tr>
+      </thead>
+      <tbody>
+      {% for p in patients %}
+        <tr>
+          <td><a href="{{ url_for('admin_patient', user_id=p.id) }}" class="patient-link"><span class="avatar avatar-inline">{{ p.name[:1] }}</span> <strong>{{ p.name }}</strong></a></td>
+          <td dir="ltr" class="phone">{{ p.phone }}</td>
+          <td dir="ltr" class="phone">{{ p.email }}</td>
+          <td class="muted">{{ p.created_at[:10] }}</td>
+          <td><span class="count">{{ p.total }}</span></td>
+          <td>{% if p.next_visit %}
+            <a href="{{ url_for('admin', day=p.next_visit[:10]) }}" class="next-visit"><i class="fa-regular fa-clock"></i> {{ p.next_visit[:10] }} · {{ p.next_visit[11:] }}</a>
+          {% else %}<span class="muted">—</span>{% endif %}</td>
+          <td><a href="{{ url_for('admin_patient', user_id=p.id) }}" class="btn btn-ghost-dark btn-sm">الحجوزات <i class="fa-solid fa-arrow-left"></i></a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="empty"><i class="fa-regular fa-user"></i> لا يوجد مرضى{% if search %} مطابقون للبحث{% endif %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
